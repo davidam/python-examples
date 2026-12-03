@@ -1,41 +1,34 @@
-#!/usr/bin/python
-# -*- coding: utf-8 -*-
+# pip install sparqlwrapper
+# https://rdflib.github.io/sparqlwrapper/
 
-# Copyright (C) 2019  David Arroyo Menéndez
+import sys
+from SPARQLWrapper import SPARQLWrapper, JSON
 
-# Author: David Arroyo Menéndez <davidam@gnu.org>
-# Maintainer: David Arroyo Menéndez <davidam@gnu.org>
+endpoint_url = "https://query-next.wikidata.org/sparql"
 
-# This file is free software; you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 3, or (at your option)
-# any later version.
-
-# This file is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-# GNU General Public License for more details.
-
-# You should have received a copy of the GNU General Public License
-# along with GNU Emacs; see the file COPYING.  If not, write to
-# the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
-# Boston, MA 02110-1301 USA,
-
-import requests
-
-url = "https://query.wikidata.org/sparql"
-
-query = """#added before 2016-10
-#Cats
+query = """#Gatos
+#title: Cats
 SELECT ?item ?itemLabel
 WHERE
 {
-  ?item wdt:P31 wd:Q146.
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en". }
-}
-LIMIT 10
-"""
+  ?item wdt:P31 wd:Q146. # Debe ser un gato
 
-r = requests.get(url, params = {'format': 'json', 'query': query})
-data = r.json()
-print(data['results']['bindings'])
+  SERVICE wikibase:label {
+    bd:serviceParam wikibase:language "[AUTO_LANGUAGE],mul,en".
+  } # Ayuda a obtener la etiqueta en tu idioma; si no es así, entonces default for all languages, y si tampoco, en inglés.
+}"""
+
+
+def get_results(endpoint_url, query):
+    user_agent = "WDQS-example Python/%s.%s" % (sys.version_info[0], sys.version_info[1])
+    # TODO adjust user agent; see https://w.wiki/CX6
+    sparql = SPARQLWrapper(endpoint_url, agent=user_agent)
+    sparql.setQuery(query)
+    sparql.setReturnFormat(JSON)
+    return sparql.query().convert()
+
+
+results = get_results(endpoint_url, query)
+
+for result in results["results"]["bindings"]:
+    print(result)
