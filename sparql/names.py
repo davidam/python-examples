@@ -21,19 +21,36 @@
 # the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
 # Boston, MA 02110-1301 USA,
 
-import requests
 
-url = 'https://query.wikidata.org/sparql'
-query = """
-SELECT ?human ?humanLabel
+# pip install sparqlwrapper
+# https://rdflib.github.io/sparqlwrapper/
+
+import sys
+from SPARQLWrapper import SPARQLWrapper, JSON
+
+endpoint_url = "https://query.wikidata.org/sparql"
+
+query = """SELECT ?human ?humanLabel
 WHERE
 {
-	?human wdt:P31 wd:Q5 .       #find humans
-	?human rdf:type wdno:P40 .   #with at least one P40 (child) statement defined to be "no value"
-	SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en" }
+        ?human wdt:P31 wd:Q5 .       #find humans
+        ?human rdf:type wdno:P40 .   #with at least one P40 (child) statement defined to be "no value"
+        SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],en" }
 }
 # limit to 10 results so we don't timeout
 LIMIT 10"""
-r = requests.get(url, params = {'format': 'json', 'query': query})
-data = r.json()
-print(data)
+
+
+def get_results(endpoint_url, query):
+    user_agent = "WDQS-example Python/%s.%s" % (sys.version_info[0], sys.version_info[1])
+    # TODO adjust user agent; see https://w.wiki/CX6
+    sparql = SPARQLWrapper(endpoint_url, agent=user_agent)
+    sparql.setQuery(query)
+    sparql.setReturnFormat(JSON)
+    return sparql.query().convert()
+
+
+results = get_results(endpoint_url, query)
+
+for result in results["results"]["bindings"]:
+    print(result)
