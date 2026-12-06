@@ -23,7 +23,7 @@
 
 from SPARQLWrapper import SPARQLWrapper, JSON
 
-endpoint_url = "https://query.wikidata.org/sparql"
+endpoint_url = "https://query-next.wikidata.org/sparql"
 
 query = """
 PREFIX bd: <http://www.bigdata.com/rdf#>
